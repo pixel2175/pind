@@ -1,115 +1,67 @@
 # Pind
 
-## About
-When I switched from X11 to Wayland, I ran into problems with hotkey binding apps like `sxhkd`. I tried `swhkd`, but it wasn’t good enough.  
-After testing [Waybind](https://github.com/postman721/Waybind/issues), I decided to build my own minimal hotkey daemon in **Rust**: **Pind**.
+Program your keyboard and mouse on Linux with Lua.
 
-## Features
-- Written in Rust
-- Supports almost all keyboard keys
-- Minimal as possible (~230 lines of code)
-- Works with Wayland and X11 environments
-
-## Installation
-> **⚠️ Warning:** Run without `sudo`.
-
-```bash
-make install
-````
-
-Uninstall:
-
-```bash
-make uninstall
+```sh
+pind run [-c script.lua]
 ```
 
-## Usage
+Default script: `~/.config/pind/main.lua`.
 
-Run:
+Requires read access to `/dev/input/event*` and write access to `/dev/uinput`.
 
-```bash
-pindc <doas|sudo|etc>
+## Build
+
+```sh
+go mod tidy
+make build
 ```
 
-To restart, just run the command again (it kills the old process).
+## Lua API
 
-## Config
+```lua
+pind.on(event, callback)
 
-The config file is located at:
+pind.keyboard.down(key)
+pind.keyboard.up(key)
+pind.keyboard.press(key)
 
-```
-~/.config/pind/pindrc
-```
+pind.mouse.move(dx, dy)
+pind.mouse.down(button)
+pind.mouse.up(button)
+pind.mouse.click(button)
 
-### Config Example
-
-```bash
-# Ctrl + Shift + Up
-ctrl + shift + up => light -A 10 ; notify-send "Light" "Light Up %$(light)"
-
-# Ctrl + Shift + Down
-ctrl_left + shift + down => doas light -U 10 ; notify-send "Light" "Light Down %$(light)"
-
-# Meta + a
-meta_right + a => set file (ls ~/learn/book | wmenu); and test -n "$file"; and zathura ~/learn/book/"$file"
-
-# Volume Up
-ctrl_left + shift_right + right => pactl set-sink-volume @DEFAULT_SINK@ +10% ; notify-send "Sound" "Volume Up %$(pamixer --get-volume)"
-
-# Volume Down
-ctrl + shift + left => pactl set-sink-volume @DEFAULT_SINK@ -10% ; notify-send "Sound" "Volume Down %$(pamixer --get-volume)"
+pind.devices.keyboards()
+pind.devices.mice()
 ```
 
-## Key Symbol Table
+### Hooks
 
-| **Key**     | **Symbol(s)**              |
-| ----------- | -------------------------- |
-| Ctrl Left   | ctrl, ctrl_left           |
-| Ctrl Right  | ctrl_right                |
-| Shift Left  | shift, shift_left         |
-| Shift Right | shift_right               |
-| Alt Left    | alt, alt_left             |
-| Alt Right   | alt_right                 |
-| Meta Left   | meta, meta_left           |
-| Meta Right  | meta_right                |
-| CapsLock    | capslock                   |
-| Tab         | tab                        |
-| Enter       | enter, return              |
-| Esc         | esc                        |
-| Space       | space                      |
-| Up          | up                         |
-| Down        | down                       |
-| Left        | left                       |
-| Right       | right                      |
-| Backslash   | , back_slash              |
-| Slash       | /, slash                   |
-| Dot         | ., dot                     |
-| Comma       | ,, comma                   |
-| Semicolon   | ;, semicolon               |
-| Apostrophe  | ', apostrophe              |
-| Left Brace  | [, leftbrace              |
-| Right Brace | ], rightbrace              |
-| Minus       | -, minus                   |
-| Equal       | =, equal                   |
-| Grave       | \`, grave                  |
-| NumLock     | numlock                    |
-| ScrollLock  | scroll_lock               |
-| 0–9         | 0,1,2,...,9                |
-| A–Z         | a–z                        |
-| F1–F12      | f1–f12                     |
-| KP0–KP9     | kp0–kp9, keypad_0–9       |
-| KP Dot      | kpdot, keypad_dot         |
-| KP Minus    | kpminus, keypad_minus     |
+Use `pind.on(event, callback)` to listen for events. The callback receives the event arguments.
 
-## How it Works
+```lua
+pind.on("key_down", function(code, name, device)
+    print(name, device)
+end)
 
-There are **two executables**:
+pind.on("mouse_down", function(code, name, device)
+    print("Clicked:", name)
+end)
 
-* **pindd**: Pind Daemon
-  Runs as root, opens `/dev/input/eventX`, and listens for key presses.
-  If the pressed keys match the config, it runs the mapped command.
-  If the pressed keys don't match the config, it uses `uinput` to pass the key event to the focused client.
+pind.on("device_added", function(name, path, kind)
+    print("Connected:", name, kind)
+end)
+```
 
-* **pindc**: Pind Client
-  Captures the user’s environment variables and passes them to `pindd`.
-  This allows root daemon processes to still access the user environment (paths, `XDG_RUNTIME_DIR`, etc).
+Multiple callbacks can be registered for the same event.
+
+### Events
+
+| Event | Arguments |
+|---|---|
+| `key_down`, `key_up`, `key_repeat` | `code, name, device` |
+| `mouse_down`, `mouse_up` | `code, name, device` |
+| `mouse_move` | `dx, dy, device` |
+| `device_added`, `device_removed` | `name, path, kind` |
+
+Keys and buttons accept numeric codes or names.

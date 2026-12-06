@@ -1,21 +1,39 @@
-.PHONY: build install
+BINARY := pind
+COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null)
+CONFIG := $(HOME)/.config/pind/main.lua
+EXAMPLE := example.lua
+PREFIX := $(if $(filter 0,$(shell id -u)),/usr/bin,$(HOME)/.local/bin)
+TARGET := $(PREFIX)/$(BINARY)
 
-BUILD_DIR   = target/release
-INSTALL_DIR = /usr/local/bin
-CONFIG_DIR  = ~/.config/pind 
+VERSION := 0.2.0
+LDFLAGS := -X 'pind/src/parser.VERSION=$(VERSION)$(if $(COMMIT), (git: $(COMMIT)))'
+
+.PHONY: all init build install uninstall clean
+
+all: build
+
+init:
+	@mkdir -p $(dir $(CONFIG))
+	@cp $(EXAMPLE) $(CONFIG)
+	@printf "\033[1;32m==>\033[0m Created \033[1m$(CONFIG)\033[0m\n"
 
 build:
-	cargo build --release
+	@printf "\033[1;34m==>\033[0m Compiling $(BINARY)...\n"
+	@go build -ldflags="$(LDFLAGS)" -o $(BINARY) ./src
+	@printf "\033[1;32m==>\033[0m Built \033[1m./$(BINARY)\033[0m\n"
 
-install: build
-	sudo cp $(BUILD_DIR)/pindd $(INSTALL_DIR)/
-	sudo cp ./pindc $(INSTALL_DIR)/
-	sudo chmod 755 $(INSTALL_DIR)/pindc
-	sudo chmod 755 $(INSTALL_DIR)/pindd
-	mkdir -p $(CONFIG_DIR)
-	cp -n pindrc $(CONFIG_DIR)
+install: build init
+	@printf "\033[1;34m==>\033[0m Installing $(BINARY) to \033[1m$(PREFIX)\033[0m...\n"
+	@mkdir -p $(PREFIX)
+	@install -m 755 $(BINARY) $(TARGET)
+	@printf "\033[1;32m==>\033[0m Installed \033[1m$(TARGET)\033[0m\n"
 
 uninstall:
-	sudo rm /usr/local/bin/pindd
-	sudo rm /usr/local/bin/pindc
-	sudo rm -r $(CONFIG_DIR) 
+	@printf "\033[1;34m==>\033[0m Removing $(TARGET)...\n"
+	@rm -f $(TARGET)
+	@printf "\033[1;32m==>\033[0m Uninstalled $(BINARY)\n"
+
+clean:
+	@printf "\033[1;34m==>\033[0m Removing local binary...\n"
+	@rm -f $(BINARY)
+	@printf "\033[1;32m==>\033[0m Clean\n"

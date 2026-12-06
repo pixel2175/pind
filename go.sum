@@ -1,0 +1,6 @@
+github.com/holoplot/go-evdev v0.0.0-20260909133534-d873ed210bda h1:/5a6e/KLg8R+KhKxK+ze8CPBumoJQwN64KSHksirun0=
+github.com/holoplot/go-evdev v0.0.0-20260909133534-d873ed210bda/go.mod h1:iHAf8OIncO2gcQ8XOjS7CMJ2aPbX2Bs0wl5pZyanEqk=
+github.com/pixel2175/errs v0.0.0-20261205200616-6fcc4cf99d67 h1:OfGwWxnJtt2us8AJgfDvn9qKqNouCLkxn8RcsqFDyhs=
+github.com/pixel2175/errs v0.0.0-20261205200616-6fcc4cf99d67/go.mod h1:yLW+gaYrJ/LY8la/xSVLe0wfZRcdsMr8947h7LiAx1o=
+github.com/pixel2175/gopher-lua v0.0.0-20261203223027-e2ffc11e4cec h1:hJ+rdJoEMwE9SQNDzJvimLBX/hBvQLn4U7TbXz5A/bI=
+github.com/pixel2175/gopher-lua v0.0.0-20261203223027-e2ffc11e4cec/go.mod h1:PT98Q+aH/hwIt3ZvTqzL/UyaVJ/eRsbVlpiNDXzjpLY=
